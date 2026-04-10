@@ -6,12 +6,16 @@ import com.periferia.users.dto.UpdateProfileRequest;
 import com.periferia.users.exception.ResourceNotFoundException;
 import com.periferia.users.model.Profile;
 import com.periferia.users.repository.ProfileRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
 
 @Service
 public class UserService {
+
+    private static final Logger log = LoggerFactory.getLogger(UserService.class);
 
     private final ProfileRepository profileRepository;
 
@@ -29,8 +33,17 @@ public class UserService {
         Profile profile = profileRepository.findByUserId(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Perfil", userId.toString()));
 
-        if (request.getName() != null && !request.getName().isBlank()) {
-            profile.setName(request.getName());
+        if (request.getFirstName() != null && !request.getFirstName().isBlank()) {
+            profile.setFirstName(request.getFirstName());
+        }
+        if (request.getLastName() != null && !request.getLastName().isBlank()) {
+            profile.setLastName(request.getLastName());
+        }
+        if (request.getAlias() != null && !request.getAlias().isBlank()) {
+            profile.setAlias(request.getAlias());
+        }
+        if (request.getBirthDate() != null) {
+            profile.setBirthDate(request.getBirthDate());
         }
         if (request.getBio() != null) {
             profile.setBio(request.getBio());
@@ -46,24 +59,28 @@ public class UserService {
     public void createProfileInternal(CreateProfileInternalRequest request) {
         UUID userId = UUID.fromString(request.getUserId());
         if (profileRepository.existsByUserId(userId)) {
-            // Already exists, do nothing or throw exception
             return;
         }
 
-        Profile profile = Profile.builder()
-                .userId(userId)
-                .name(request.getName())
-                .bio("")
-                .build();
-
-        profileRepository.save(profile);
+        profileRepository.createProfileProcedure(
+                userId,
+                request.getFirstName(),
+                request.getLastName(),
+                request.getAlias(),
+                request.getBirthDate()
+        );
+        
+        log.info("Perfil creado vía Stored Procedure para usuario: {}", userId);
     }
 
     private ProfileResponse mapToDto(Profile profile) {
         return ProfileResponse.builder()
                 .id(profile.getId())
                 .userId(profile.getUserId())
-                .name(profile.getName())
+                .firstName(profile.getFirstName())
+                .lastName(profile.getLastName())
+                .alias(profile.getAlias())
+                .birthDate(profile.getBirthDate())
                 .bio(profile.getBio())
                 .avatarUrl(profile.getAvatarUrl())
                 .createdAt(profile.getCreatedAt())

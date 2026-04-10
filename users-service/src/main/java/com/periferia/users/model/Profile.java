@@ -30,8 +30,17 @@ public class Profile {
     @Column(name = "user_id", nullable = false, unique = true)
     private UUID userId;
 
-    @Column(nullable = false, length = 100)
-    private String name;
+    @Column(name = "first_name", nullable = false, length = 100)
+    private String firstName;
+
+    @Column(name = "last_name", nullable = false, length = 100)
+    private String lastName;
+
+    @Column(nullable = false, unique = true, length = 50)
+    private String alias;
+
+    @Column(name = "birth_date", nullable = false)
+    private java.time.LocalDate birthDate;
 
     @Column(columnDefinition = "TEXT")
     private String bio;

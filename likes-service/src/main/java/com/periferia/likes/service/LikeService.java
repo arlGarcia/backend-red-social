@@ -40,22 +40,15 @@ public class LikeService {
         // Validar que el post existe en posts-service
         validarPostExistente(postId, token);
 
-        Optional<Like> existingLike = likeRepository.findByPostIdAndUserId(postId, userId);
-        boolean isLiked;
-
-        if (existingLike.isPresent()) {
-            likeRepository.delete(existingLike.get());
-            isLiked = false;
-        } else {
-            Like like = Like.builder()
-                    .postId(postId)
-                    .userId(userId)
-                    .build();
-            likeRepository.save(like);
-            isLiked = true;
+        java.util.List<Object[]> results = likeRepository.toggleLikeProcedure(postId, userId);
+        if (results == null || results.isEmpty()) {
+            throw new RuntimeException("Error al ejecutar el procedimiento de toggle like");
         }
 
-        long count = likeRepository.countByPostId(postId);
+        Object[] result = results.get(0);
+        String action = (String) result[0];
+        long count = ((Number) result[1]).longValue();
+        boolean isLiked = "created".equals(action);
         
         // Emitir evento vía WebSocket
         emitirEvento(postId, userId, isLiked, count);
@@ -69,7 +62,7 @@ public class LikeService {
 
     public LikeResponse getLikeStatus(UUID postId, UUID userId) {
         boolean isLiked = likeRepository.existsByPostIdAndUserId(postId, userId);
-        long count = likeRepository.countByPostId(postId);
+        long count = likeRepository.getLikesCountProcedure(postId);
 
         return LikeResponse.builder()
                 .liked(isLiked)

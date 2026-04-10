@@ -33,9 +33,12 @@ public class DatabaseSeeder implements CommandLineRunner {
         if (likeRepository.count() == 0) {
             log.info("Cargando datos de prueba (Seeder) en likes-service...");
             
-            saveLike("d1111111-1111-1111-1111-111111111111", "11111111-1111-1111-1111-111111111111");
-            saveLike("d1111111-1111-1111-1111-111111111111", "22222222-2222-2222-2222-222222222222");
-            saveLike("d2222222-2222-2222-2222-222222222222", "33333333-3333-3333-3333-333333333333");
+            // Alejandro (00...01) le dio like al post de Valentina (f0...02)
+            saveLike("f0000000-0000-0000-0000-000000000002", "00000000-0000-0000-0000-000000000001");
+            // Valentina (00...02) le dio like al post de Alejandro (f0...01)
+            saveLike("f0000000-0000-0000-0000-000000000001", "00000000-0000-0000-0000-000000000002");
+            // Mateo (00...03) le dio like al post de Alejandro (f0...01)
+            saveLike("f0000000-0000-0000-0000-000000000001", "00000000-0000-0000-0000-000000000003");
             
             log.info("Semillas de likes-service cargadas exitosamente.");
         }

@@ -15,7 +15,10 @@ import java.util.UUID;
 public class ProfileResponse {
     private UUID id;
     private UUID userId;
-    private String name;
+    private String firstName;
+    private String lastName;
+    private String alias;
+    private java.time.LocalDate birthDate;
     private String bio;
     private String avatarUrl;
     private Instant createdAt;

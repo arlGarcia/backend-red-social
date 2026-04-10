@@ -7,18 +7,24 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Configuration;
 
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Component;
+
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.UUID;
 
-@Configuration
+@Component
 public class DatabaseSeeder implements CommandLineRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DatabaseSeeder.class);
     
     private final ProfileRepository profileRepository;
+    private final JdbcTemplate jdbcTemplate;
 
-    public DatabaseSeeder(ProfileRepository profileRepository) {
+    public DatabaseSeeder(ProfileRepository profileRepository, JdbcTemplate jdbcTemplate) {
         this.profileRepository = profileRepository;
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     @Override
@@ -44,14 +50,24 @@ public class DatabaseSeeder implements CommandLineRunner {
     }
 
     private void saveProfile(String userId, String name, String bio, String avatarUrl) {
-        Profile profile = Profile.builder()
-                .userId(UUID.fromString(userId))
-                .name(name)
-                .bio(bio)
-                .avatarUrl(avatarUrl)
-                .createdAt(Instant.now())
-                .updatedAt(Instant.now())
-                .build();
-        profileRepository.save(profile);
+        String[] parts = name.split(" ");
+        String firstName = parts[0];
+        String lastName = parts.length > 1 ? parts[1] : "Demo";
+        String alias = (firstName + "_" + lastName).toLowerCase() + "_demo";
+
+        jdbcTemplate.update(
+            "INSERT INTO profiles (id, user_id, first_name, last_name, alias, birth_date, bio, avatar_url, created_at, updated_at) " +
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (user_id) DO NOTHING",
+            UUID.randomUUID(), // Profile ID can be random
+            UUID.fromString(userId), // BUT user_id MUST be fixed
+            firstName,
+            lastName,
+            alias,
+            java.time.LocalDate.of(1993, 1, 1),
+            bio,
+            avatarUrl,
+            Timestamp.from(Instant.now()),
+            Timestamp.from(Instant.now())
+        );
     }
 }

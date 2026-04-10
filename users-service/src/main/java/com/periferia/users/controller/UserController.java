@@ -26,7 +26,7 @@ public class UserController {
         this.userService = userService;
     }
 
-    @GetMapping("/me")
+    @GetMapping("/profile")
     @SecurityRequirement(name = "Bearer Authentication")
     @Operation(summary = "Obtener perfil propio", description = "Retorna el perfil del usuario autenticado.")
     public ResponseEntity<ProfileResponse> getMyProfile(Authentication authentication) {
@@ -43,7 +43,7 @@ public class UserController {
         return ResponseEntity.ok(response);
     }
 
-    @PutMapping("/me")
+    @PutMapping("/profile")
     @SecurityRequirement(name = "Bearer Authentication")
     @Operation(summary = "Actualizar perfil", description = "Actualiza el perfil del usuario autenticado.")
     public ResponseEntity<ProfileResponse> updateProfile(

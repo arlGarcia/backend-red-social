@@ -16,5 +16,13 @@ public class CreateProfileInternalRequest {
     private String userId;
 
     @NotBlank(message = "El nombre es obligatorio")
-    private String name;
+    private String firstName;
+
+    @NotBlank(message = "El apellido es obligatorio")
+    private String lastName;
+
+    @NotBlank(message = "El alias es obligatorio")
+    private String alias;
+
+    private java.time.LocalDate birthDate;
 }

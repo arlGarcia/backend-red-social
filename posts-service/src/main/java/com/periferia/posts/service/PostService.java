@@ -43,13 +43,13 @@ public class PostService {
     }
 
     public PostResponse createPost(UUID authorId, CreatePostRequest request, String token) {
-        Post post = Post.builder()
-                .authorId(authorId)
-                .content(request.getContent())
-                .build();
+        postRepository.createPostProcedure(authorId, request.getContent());
+        
+        // Fetch the newly created post (latest from this author)
+        Page<Post> posts = postRepository.findAllByOrderByCreatedAtDesc(PageRequest.of(0, 1));
+        Post savedPost = posts.getContent().get(0);
 
-        Post savedPost = postRepository.save(post);
-        log.info("Publicación creada: {}", savedPost.getId());
+        log.info("Publicación creada vía Stored Procedure: {}", savedPost.getId());
         return mapToDto(savedPost, token);
     }
 
@@ -126,7 +126,14 @@ public class PostService {
                     JsonNode.class);
             
             if (userResponse.getStatusCode().is2xxSuccessful() && userResponse.getBody() != null) {
-                authorName = userResponse.getBody().get("name").asText();
+                JsonNode body = userResponse.getBody();
+                String firstName = body.has("firstName") ? body.get("firstName").asText() : "";
+                String lastName = body.has("lastName") ? body.get("lastName").asText() : "";
+                authorName = (firstName + " " + lastName).trim();
+                
+                if (authorName.isEmpty() && body.has("alias")) {
+                    authorName = body.get("alias").asText();
+                }
             }
         } catch (Exception e) {
             log.warn("No se pudo obtener el nombre del autor para post {}: {}", post.getId(), e.getMessage());
@@ -142,7 +149,7 @@ public class PostService {
             
             if (likesResponse.getStatusCode().is2xxSuccessful() && likesResponse.getBody() != null) {
                 likesCount = likesResponse.getBody().get("likesCount").asLong();
-                likedByMe = likesResponse.getBody().get("likedByMe").asBoolean();
+                likedByMe = likesResponse.getBody().get("liked").asBoolean();
             }
         } catch (Exception e) {
             log.warn("No se pudo obtener información de likes para post {}: {}", post.getId(), e.getMessage());

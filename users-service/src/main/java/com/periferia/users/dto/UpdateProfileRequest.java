@@ -11,8 +11,16 @@ import org.hibernate.validator.constraints.URL;
 @AllArgsConstructor
 public class UpdateProfileRequest {
 
-    @Size(min = 3, max = 100, message = "El nombre debe tener entre 3 y 100 caracteres")
-    private String name;
+    @Size(min = 2, max = 100, message = "El nombre debe tener entre 2 y 100 caracteres")
+    private String firstName;
+
+    @Size(min = 2, max = 100, message = "El apellido debe tener entre 2 y 100 caracteres")
+    private String lastName;
+
+    @Size(min = 3, max = 50, message = "El alias debe tener entre 3 y 50 caracteres")
+    private String alias;
+
+    private java.time.LocalDate birthDate;
 
     @Size(max = 500, message = "La biografía no puede exceder los 500 caracteres")
     private String bio;

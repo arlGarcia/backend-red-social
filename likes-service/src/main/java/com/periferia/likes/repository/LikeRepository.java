@@ -21,4 +21,11 @@ public interface LikeRepository extends JpaRepository<Like, UUID> {
     @Modifying
     @Transactional
     void deleteByPostId(UUID postId);
+
+    @Transactional
+    @org.springframework.data.jpa.repository.Query(value = "SELECT * FROM sp_toggle_like(:postId, :userId)", nativeQuery = true)
+    java.util.List<Object[]> toggleLikeProcedure(UUID postId, UUID userId);
+
+    @org.springframework.data.jpa.repository.Query(value = "SELECT sp_get_post_with_likes_count(:postId)", nativeQuery = true)
+    long getLikesCountProcedure(UUID postId);
 }
